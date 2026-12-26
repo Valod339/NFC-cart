@@ -21,11 +21,28 @@
 <p class="hint" id="hint" aria-live="polite" hidden></p>
 </main>
 <script>
-document.getElementById('save').addEventListener('click',function(){
+(function(){
+const save=document.getElementById('save');
 const hint=document.getElementById('hint');
-hint.textContent=/Android/i.test(navigator.userAgent)?'Если файл загрузился, откройте его из уведомления или раздела «Загрузки» и подтвердите импорт контакта.':'Откройте карточку контакта и подтвердите сохранение. Если файл загрузился, откройте его из загрузок.';
-hint.hidden=false;
-});
+const android=/Android/i.test(navigator.userAgent);
+if(android){
+  const fallback=new URL(location.href);
+  fallback.searchParams.set('contact','manual');
+  fallback.hash='';
+  save.href='intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/contact;S.name='+encodeURIComponent('Бутина Мария')+';S.phone='+encodeURIComponent('+79960217231')+';S.browser_fallback_url='+encodeURIComponent(fallback.href)+';end';
+  const showHelp=()=>{
+    hint.textContent='Если редактор контактов не открылся, нажмите «Позвонить» и в приложении телефона выберите создание контакта из введённого номера (если доступно). Имя: Бутина Мария. Звонить не обязательно.';
+    hint.hidden=false;
+  };
+  if(new URLSearchParams(location.search).get('contact')==='manual') showHelp();
+  save.addEventListener('click',showHelp);
+}else{
+  save.addEventListener('click',()=>{
+    hint.textContent='Откройте карточку контакта и подтвердите сохранение. Если файл загрузился, откройте его из загрузок.';
+    hint.hidden=false;
+  });
+}
+})();
 </script>
 </body>
 </html>
